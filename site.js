@@ -645,7 +645,7 @@
     const price = node('p', 'shop-hero-price', priceLabel(record));
     price.hidden = !price.textContent;
     const actions = node('div', 'shop-hero-actions');
-    const shop = node('button', 'button button-coral', 'Shop now');
+    const shop = node('button', 'button button-coral', 'View Now');
     shop.type = 'button'; shop.setAttribute('aria-haspopup', 'dialog');
     shop.addEventListener('click', () => openRecord(record, 'product', shop));
     actions.append(shop);
