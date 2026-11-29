@@ -628,12 +628,25 @@
     if (requested) openRecord(requested, 'product');
     renderViewed();
   }
+  // Owner, Nov 29, 2026: the featured design is Krampus Christmas through Dec 5, then a different seasonal design each
+  // day through New Year's Eve (December 25 on the 25th, Champagne + Candy Canes on the 31st), Pacific time. From Jan 1
+  // the hero goes back to a random featured shirt. The Nino app uses the same schedule (MENU app-shell/www/hybrid.js).
+  function seasonalFeatureTitle(now = new Date()) {
+    const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
+    if (y !== 2026 || (m === 11 && d < 29) || m < 11) return '';
+    if (m === 11 || d <= 5) return 'Krampus Christmas';
+    if (d === 25) return 'December 25';
+    if (d === 31) return 'Champagne + Candy Canes';
+    const rotation = ['Xmas Yeti', 'Snowmies', 'Merry Santa', 'Skullflake', 'Holiday Holly', 'Santa Biker', '’Tis the Season', 'Grinch: Make Christmas Great Again', 'Champagne + Candy Canes'];
+    return rotation[(d - 6) % rotation.length];
+  }
   // Shop hero: one featured shirt, chosen on each visit (no auto-rotation).
   function renderHero() {
     const hero = document.querySelector('[data-shop-hero]');
     const choices = catalog.products.filter(item => item.featured);
     if (!hero || !choices.length) return;
-    const record = choices[Math.floor(Math.random() * choices.length)];
+    const seasonal = seasonalFeatureTitle().toLowerCase();
+    const record = (seasonal && catalog.products.find(item => String(item.title).toLowerCase() === seasonal)) || choices[Math.floor(Math.random() * choices.length)];
     const picture = node('a', 'shop-hero-image');
     picture.href = 'shop.html?product=' + encodeURIComponent(record.id);
     picture.setAttribute('aria-haspopup', 'dialog');
