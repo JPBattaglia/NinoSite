@@ -356,6 +356,9 @@
         row.replaceChildren(...mirrors);
       }
       strip.hidden = mirrors.length < 2;
+      // Owner, Nov 29, 2026: the switch is done, so on phones the old dots in the options are hidden (main.css) whenever
+      // this row is showing. They stay in the page because these copies work by tapping them, and desktop still uses them.
+      purchase.classList.toggle('has-photo-swatches', !strip.hidden);
       let chosen = '';
       found.forEach((source, index) => {
         const on = isOn(source);
@@ -372,7 +375,7 @@
       queued = true;
       requestAnimationFrame(() => { queued = false; sync(); });
     }).observe(purchase, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-checked', 'aria-pressed', 'hidden'] });
-    dialog?.addEventListener('close', () => { strip.hidden = true; });
+    dialog?.addEventListener('close', () => { strip.hidden = true; purchase.classList.remove('has-photo-swatches'); });
   })();
   document.querySelector('[data-dialog-close]')?.addEventListener('click', () => dialog.close());
   // Home hero pieces open in the preview right on the home page, so closing it leaves you on the home page.
