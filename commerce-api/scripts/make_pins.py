@@ -97,7 +97,11 @@ if __name__ == '__main__':
     root, prod = sys.argv[1], sys.argv[2]; rebuild = '--rebuild' in sys.argv
     c = json.load(open(f'{root}/catalog.json'))['products']
     p = [x for x in json.load(open(prod))['products'] if not x['external_id'].startswith('nx-')]
+    # Catalog ids are usually the Printful external_id, but products made in the Printful dashboard get a hash
+    # external_id and the catalog uses their Printful product id instead, so match on either.
     m = {x['external_id']: x['id'] for x in p}; arts = {x['external_id']: x.get('art') for x in p}
+    for x in p:
+        m.setdefault(str(x['id']), x['id']); arts.setdefault(str(x['id']), x.get('art'))
     d = f'{root}/assets/pins'; os.makedirs(d, exist_ok=True)
     tsv = f'{d}/backgrounds.tsv'
     bgs = {l.split('\t')[0]: l.rstrip('\n').split('\t')[2] for l in open(tsv)} if os.path.exists(tsv) else {}
